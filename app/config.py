@@ -76,7 +76,10 @@ class Settings(BaseSettings):
     PENALTY_AUTHORISED_EUR_PER_T: float = 100.0
     PENALTY_INFLATION_INDEX: float = 1.0
     # Penalty for importing without authorisation: 3 to 5 times the above, i.e.
-    # EUR 300-500 per tCO2e. VERIFY against Art. 26(2a) as amended by Reg. 2025/2083.
+    # EUR 300-500 per tCO2e on ALL embedded emissions of that year's imports.
+    # Paying it exempts the importer from declaration and certificate surrender for
+    # those imports (so nothing is "still owed").
+    # VERIFY against EUR-Lex Art. 26(2a) of Reg. (EU) 2023/956 as amended by Reg. (EU) 2025/2083.
     PENALTY_UNAUTHORISED_MIN_EUR_PER_T: float = 300.0
     PENALTY_UNAUTHORISED_MAX_EUR_PER_T: float = 500.0
 

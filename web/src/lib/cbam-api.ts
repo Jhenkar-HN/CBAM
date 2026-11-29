@@ -1111,9 +1111,11 @@ export interface PenaltyEstimate {
   inflation_index: number
   penalty_min_eur: number
   penalty_max_eur: number
-  certificates_still_owed: number
+  exempt_from_surrender: boolean
+  /** Authorised case only; null when the unauthorised penalty exempts from surrender. */
+  certificates_still_owed: number | null
   certificate_price_eur: number
-  still_owed_cost_eur: number
+  still_owed_cost_eur: number | null
   total_min_eur: number
   total_max_eur: number
   notes: string[]

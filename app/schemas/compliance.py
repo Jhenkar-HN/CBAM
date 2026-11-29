@@ -220,15 +220,16 @@ class PenaltyEstimate(BaseModel):
     authorised: bool
     certificates_due: float
     pct_not_surrendered: float
-    tco2_not_covered: float
+    tco2_not_covered: float = Field(..., description="Penalty base: tCO2e not covered (authorised) or all embedded tCO2e (unauthorised)")
     rate_eur_per_t_min: float
     rate_eur_per_t_max: float
     inflation_index: float
     penalty_min_eur: float
     penalty_max_eur: float
-    certificates_still_owed: float
+    exempt_from_surrender: bool = Field(False, description="Unauthorised import: paying the penalty exempts the importer from declaration and surrender")
+    certificates_still_owed: Optional[float] = Field(None, description="Authorised case only; None when exempt")
     certificate_price_eur: float
-    still_owed_cost_eur: float
+    still_owed_cost_eur: Optional[float] = Field(None, description="Authorised case only; None when exempt")
     total_min_eur: float
     total_max_eur: float
     notes: List[str]

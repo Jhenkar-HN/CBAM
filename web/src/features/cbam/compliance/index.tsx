@@ -1438,7 +1438,9 @@ function PenaltySection({
         <div>
           <div className='mb-1 flex justify-between text-sm'>
             <Label htmlFor='pct-slider'>Certificates not surrendered</Label>
-            <span className='font-medium tabular-nums'>{pct} %</span>
+            <span className='font-medium tabular-nums'>
+              {authorised ? `${pct} %` : 'not used'}
+            </span>
           </div>
           <input
             id='pct-slider'
@@ -1448,7 +1450,8 @@ function PenaltySection({
             step={1}
             value={pct}
             onChange={(e) => setPct(Number(e.target.value))}
-            className='w-full accent-[var(--viz-1)]'
+            disabled={!authorised}
+            className='w-full accent-[var(--viz-1)] disabled:opacity-40'
           />
         </div>
         <label className='flex items-center gap-2 text-sm'>
@@ -1471,11 +1474,26 @@ function PenaltySection({
                     : ''
                 }/tCO₂e`}
               />
-              <Stat
-                label='Certificates still owed'
-                value={fmt(result.certificates_still_owed, 1)}
-                sub={`cost ${eur(result.still_owed_cost_eur)} at €${fmt(result.certificate_price_eur, 2)}`}
-              />
+              {result.exempt_from_surrender ||
+              result.certificates_still_owed == null ? (
+                <div className='rounded-lg border border-dashed p-3 text-xs text-muted-foreground'>
+                  <p className='font-medium text-foreground'>
+                    No certificates still owed
+                  </p>
+                  <p className='mt-1'>
+                    The penalty applies to all {fmt(result.tco2_not_covered, 1)}{' '}
+                    tCO₂e embedded in the year&apos;s imports. Paying it
+                    exempts the importer from the declaration and certificate
+                    surrender for those imports (Art. 26(2a), verify).
+                  </p>
+                </div>
+              ) : (
+                <Stat
+                  label='Certificates still owed'
+                  value={fmt(result.certificates_still_owed, 1)}
+                  sub={`cost ${eur(result.still_owed_cost_eur)} at €${fmt(result.certificate_price_eur, 2)}`}
+                />
+              )}
             </div>
             <ul className='list-disc space-y-0.5 pl-4 text-xs text-muted-foreground'>
               {result.notes.map((n) => (

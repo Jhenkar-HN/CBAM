@@ -68,6 +68,12 @@ def test_full_compliance_flow(api, ready):
     pen = r.json()
     assert pen["label"] == "ESTIMATE"
     assert pen["certificates_due"] == pytest.approx(BENCH_SEE * 36, rel=1e-9)
+    assert pen["certificates_still_owed"] == pytest.approx(BENCH_SEE * 36 * 0.10, rel=1e-9)
+    unauth = api.post(f"{V1}/penalty-estimate", json={"workspace_id": ws, "year": 2026, "pct_not_surrendered": 10,
+                                                       "authorised": False}).json()
+    assert unauth["exempt_from_surrender"] is True
+    assert unauth["certificates_still_owed"] is None and unauth["still_owed_cost_eur"] is None
+    assert unauth["penalty_min_eur"] == pytest.approx(300.0 * BENCH_SEE * 36, rel=1e-9)
 
     anomalies = api.get(f"{V1}/anomalies", params={"workspace_id": ws}).json()
     flag = next(a for a in anomalies["anomalies"] if a["stream"] == "electricity")
