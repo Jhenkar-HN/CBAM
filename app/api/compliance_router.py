@@ -10,6 +10,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -69,6 +70,15 @@ class _Errors:
         if issubclass(exc_type, (ledger.LedgerError, anomaly_mod.AnomalyError, ValueError)):
             raise HTTPException(status_code=400, detail=str(exc))
         return False
+
+
+def _idempotent(db: Session, fn, *args):
+    """Runs a compute-and-store call; if a parallel request stored the same row first, retry once."""
+    try:
+        return fn(db, *args)
+    except IntegrityError:
+        db.rollback()
+        return fn(db, *args)
 
 
 # ---------------------------------------------------------------------
@@ -194,7 +204,7 @@ def get_forecast(workspace_id: str, year: Optional[int] = None, as_of: Optional[
 def get_summary(workspace_id: str, year: Optional[int] = None, today: Optional[datetime.date] = None,
                 db: Session = Depends(get_db)):
     with _Errors():
-        payload = build_summary(db, workspace_id, _year(year), today)
+        payload = _idempotent(db, build_summary, workspace_id, _year(year), today)
     db.commit()
     return payload
 
@@ -272,7 +282,7 @@ def post_penalty(body: PenaltyRequest, db: Session = Depends(get_db)):
 @router.get("/anomalies")
 def get_anomalies(workspace_id: str, include_dismissed: bool = True, db: Session = Depends(get_db)):
     with _Errors():
-        report = anomaly_mod.scan(db, workspace_id, include_dismissed)
+        report = _idempotent(db, anomaly_mod.scan, workspace_id, include_dismissed)
     db.commit()
     return report
 
@@ -297,7 +307,7 @@ def get_notifications(workspace_id: str, year: Optional[int] = None, unread_only
                       today: Optional[datetime.date] = None, db: Session = Depends(get_db)):
     """Computes alerts and deadlines, stores new notifications (idempotent) and lists them."""
     with _Errors():
-        build_summary(db, workspace_id, _year(year), today)
+        _idempotent(db, build_summary, workspace_id, _year(year), today)
     db.commit()
     return [NotificationRead.model_validate(n) for n in deadline_mod.list_notifications(db, workspace_id, unread_only)]
 
