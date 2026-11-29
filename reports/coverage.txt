@@ -3,8 +3,8 @@
 ...........................................                              [100%]
 ============================== warnings summary ===============================
 tests/test_stage5_rag_and_reporting.py::test_rag_query_precursor_guidance
-  C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\re\_parser.py:260: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001640725DB70>
-    def get(self):
+  C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\re\_parser.py:292: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000022635BFAF20>
+    def tell(self):
   Enable tracemalloc to get traceback where the object was allocated.
   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
 
@@ -17,7 +17,7 @@ Name                                          Stmts   Miss  Cover   Missing
 app\__init__.py                                   1      0   100%
 app\api\__init__.py                               0      0   100%
 app\api\calculation_router.py                    32     19    41%   27-70, 79-90
-app\api\compliance_router.py                    181     34    81%   66, 71, 81, 98-99, 112-114, 125, 130, 156-160, 165-167, 177, 182-183, 189-190, 206, 223-224, 230, 235-239, 244-246, 259
+app\api\compliance_router.py                    188     37    80%   67, 72, 79-81, 91, 108-109, 122-124, 135, 140, 166-170, 175-177, 187, 192-193, 199-200, 216, 233-234, 240, 245-249, 254-256, 269
 app\api\document_router.py                      161      7    96%   71, 96-99, 159, 210
 app\api\insights_router.py                       71      3    96%   75, 107-108
 app\api\passport_router.py                       93      4    96%   109-110, 128-129
@@ -84,5 +84,5 @@ app\schemas\rag.py                               17      0   100%
 app\schemas\registry.py                          31      0   100%
 app\schemas\workspace.py                        131      0   100%
 ---------------------------------------------------------------------------
-TOTAL                                          5739    624    89%
-187 passed, 1 warning in 15.75s
+TOTAL                                          5746    627    89%
+187 passed, 1 warning in 15.98s
